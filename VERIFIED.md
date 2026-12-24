@@ -124,3 +124,23 @@ documenting their absence. No `session_before_compact` handler, no
   path is unit-tested only.
 - No `index.ts` unit tests (handler needs a pi runtime mock); the adapter
   is covered by typecheck plus the load smoke above.
+
+## Live TUI smoke (2026-12-24, post-push)
+
+Installed copy (HEAD `11a5c34`, pushed to `drg407/pi-verify`), tmux TUI
+in `.scratch/verify-smoke-20261224`, `--no-extensions -e` installed
+`src/index.ts`. Project `.pi/settings.json` compaction:
+`thresholdPercent: 1, reserveTokens: 1000, keepRecentTokens: 1`
+(raised to 100 before the manual-compact step).
+
+- `/verify record "smoke claim: tests pass" "npm test" 0 evidence.txt
+  "live TUI smoke pending"` → `Recorded v1 (exit 0)`.
+- Three turns auto-compacted (threshold 1%); after `/reload`,
+  `/verify list` → `1 record(s) (1 passed, 0 failed, 1 with
+  unverified)`, `v1 exit=0 … unverified=2`.
+- Manual `/compact` (after raising threshold) succeeded; `/verify
+  list` afterwards still showed `v1`.
+- Independent check: session JSONL holds exactly 1 `pi-verify`
+  custom entry (`id: v1`, exitCode 0) and 4 compaction entries.
+  (The `unverified` list also captured a stray literal `Enter` from
+  the driving harness's first keystroke — record otherwise intact.)
